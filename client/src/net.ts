@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'; import { io, type Socket } from 'socket.io-client';
 let sock: Socket | null = null; let offset = 0; export const serverNow = () => Date.now() + offset;
-export const socket = () => (sock ||= io({ transports: ['websocket', 'polling'], reconnectionDelay: 400, reconnectionDelayMax: 2500, timeout: 8000 }));
+export const socket = () => (sock ||= io({ transports: ['polling', 'websocket'], reconnectionDelay: 400, reconnectionDelayMax: 2500, timeout: 8000 }));
 export function call<T = any>(ev: string, args: object = {}, ms = 6000): Promise<T> { return new Promise((ok, no) => socket().timeout(ms).emit(ev, args, (e: any, r: any) => (e ? no(new Error('No answer from the server')) : r?.error ? no(new Error(r.error)) : ok(r)))); }
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 /** Sends a command with one id and retries the same id after a dropped connection, so nothing is ever applied twice. */
