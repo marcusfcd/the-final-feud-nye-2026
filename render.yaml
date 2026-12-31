@@ -12,4 +12,13 @@ services:
       - { key: ORGANIZER_PIN, sync: false }
       - { key: SESSION_SECRET, generateValue: true }
       - { key: PRIVATE_KEY, sync: false }
-      - { key: DATABASE_URL, sync: false }
+      - key: DATABASE_URL
+        fromDatabase: { name: the-final-feud-nye-2026-db, property: connectionString }
+databases:
+  - name: the-final-feud-nye-2026-db
+    plan: free
+    region: ohio
+    postgresMajorVersion: "18"
+    databaseName: the_final_feud_nye_2026_db
+    user: the_final_feud_nye_2026_db_user
+    ipAllowList: []
