@@ -13,14 +13,12 @@ A private, real-time party game: one TV, one organizer phone, and every contesta
 1. On the laptop connected to the TV, open `/tv`. Click once for sound and full screen.
 2. On your phone, open `/host`, enter the PIN and tap **New party game**. Type its four-letter code on the TV.
 3. Everyone scans the code and picks their picture.
-4. In **Teams**, move people around or tap **Shuffle teams**. Then **Play**, **Start the show**.
+4. Everyone waits until you put them on a team: in **Teams**, tap a team under each person. Then **Play**, **Start the show**.
 5. The big button at the bottom is always the next step. Tap an answer when somebody says it. Made a mistake? **Undo**.
-
-To rehearse alone, tap **New test session**, open the TV with its code, then **Start autopilot**.
 
 ## If something goes wrong
 
-- **A phone dies or closes:** reopen the link. It goes straight back to the same seat. On a different phone: Teams, •••, *Let them rejoin on another phone*.
+- **A phone dies or closes:** reopen the link. It goes straight back to the same seat. On a different phone: scan the code and tap the same picture.
 - **A buzzer fails:** tap *Buzzed first* under that contestant.
 - **The TV freezes:** refresh it. Nothing is lost.
 - **Slow laptop:** Setup, TV graphics, Low. It also steps down by itself.

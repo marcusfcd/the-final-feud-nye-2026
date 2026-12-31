@@ -30,8 +30,8 @@ export function playerView(r: Room, p: Player, on: Set<string>, key: string) {
   const two = g.fm.ids[1] === p.id && g.fm.ids[0] !== p.id && ['fmPlay', 'fmReview', 'fmReveal', 'fmHandoff'].includes(g.phase) && g.fm.c === 0; const phone = c.answerMode === 'phone';
   let head = 'Waiting for the organizer', sub = 'Watch the TV', tone = 'idle' as 'idle' | 'go' | 'warn' | 'win' | 'lose'; const can = { buzz: false, choose: false, answer: false, fm: false };
   const say = (h: string, s: string, k: 'idle' | 'go' | 'warn' | 'win' | 'lose' = 'idle') => { head = h; sub = s; tone = k; };
-  if (r.cine) say('Nico is performing!', 'Eyes on the TV'); else if (g.paused) say('Short break', 'The organizer paused the game'); else switch (g.phase) {
-    case 'lobby': say(p.ready ? "You're in!" : 'Get ready!', t === null ? 'The organizer will pick your team' : `You're on ${tn(t)}`); break;
+  if (r.cine) say('Nico is performing!', 'Eyes on the TV'); else if (g.paused) say('Short break', 'The organizer paused the game'); else if (t === null && g.phase !== 'lobby') say('Hang tight!', 'The organizer will put you on a team'); else switch (g.phase) {
+    case 'lobby': say(p.ready ? "You're in!" : 'Get ready!', t === null ? 'The organizer is putting you on a team' : `You're on ${tn(t)}`); break;
     case 'intro': say("It's showtime!", 'Watch the TV'); break;
     case 'roundIntro': isFace ? say("You're up first!", 'Face-off time. Get your thumb ready', 'go') : say('Get ready!', g.tiebreak ? 'Sudden death tie-breaker' : `Round ${g.round + 1} is about to start`); break;
     case 'faceoffReady': isFace ? say('Get ready!', 'Wait for the buzzer to light up', 'warn') : say('Face-off!', `${nm(g.face.ids[0])} against ${nm(g.face.ids[1])}`); break;
