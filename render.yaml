@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: the-final-feud-nye-2026
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: ORGANIZER_PIN, sync: false }
+      - { key: SESSION_SECRET, generateValue: true }
+      - { key: PRIVATE_KEY, sync: false }
+      - { key: DATABASE_URL, sync: false }

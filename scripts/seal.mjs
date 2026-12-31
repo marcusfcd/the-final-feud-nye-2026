@@ -1,0 +1,4 @@
+// PRIVATE_KEY=... npm run seal  -> encrypts server/private into party.vault
+import fs from 'node:fs'; import path from 'node:path'; import { createCipheriv, createHash, randomBytes } from 'node:crypto'; import { gzipSync } from 'node:zlib';
+const k = process.env.PRIVATE_KEY; if (!k) throw new Error('Set PRIVATE_KEY'); const root = 'server/private', out = {}; const walk = (d, p = '') => { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name), p + e.name + '/') : e.name !== 'aliases.json' && (out[p + e.name] = fs.readFileSync(path.join(d, e.name)).toString('base64')); }; walk(root);
+const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', createHash('sha256').update(k).digest(), iv); const b = Buffer.concat([c.update(gzipSync(JSON.stringify(out))), c.final()]); fs.writeFileSync('party.vault', Buffer.concat([iv, c.getAuthTag(), b])); console.log('sealed', Object.keys(out).length, 'files,', b.length, 'bytes');

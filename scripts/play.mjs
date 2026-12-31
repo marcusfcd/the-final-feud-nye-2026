@@ -1,0 +1,9 @@
+// Drives real browsers: one TV, one organizer phone, contestants' phones.
+import { chromium } from 'playwright-core'; import fs from 'node:fs';
+export const BASE = process.env.BASE || 'http://127.0.0.1:3000', PIN = process.env.PIN || '2027'; export const out = process.env.OUT || '/home/claude/art/shots'; fs.mkdirSync(out, { recursive: true });
+export async function launch() { return chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] }); }
+export const errs = []; export const watch = (p, n) => { p.on('pageerror', e => errs.push(n + ': ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(n + ' console: ' + m.text())); return p; };
+export const phone = async (b, n) => watch(await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true })).newPage(), n); export const tv = async (b, w = 1280, h = 720) => watch(await (await b.newContext({ viewport: { width: w, height: h } })).newPage(), 'tv');
+export async function login(h) { await h.goto(BASE + '/host'); await h.fill('#pin', PIN); await h.click('text=Open the control room'); await h.waitForSelector('text=New party game'); }
+export const code = h => h.locator('.hbar .r1 b').first().innerText(); export const shot = (p, n) => p.screenshot({ path: `${out}/${n}.png` }); export const tab = (h, t) => h.click(`.tabs button:has-text("${t}")`);
+export async function act(h, name, args = {}) { return h.evaluate(async ([n, a]) => { const m = window.__call; return m('host:act', { name: n, args: a, id: Math.random().toString(36), token: localStorage.getItem('ff-host') }).then(() => 'ok', e => e.message); }, [name, args]); }
