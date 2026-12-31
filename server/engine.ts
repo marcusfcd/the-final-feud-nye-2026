@@ -152,7 +152,7 @@ const str = (v: any, n: number) => (typeof v === 'string' ? v.replace(/[\u0000-\
 const need = (g: Game, ...p: Phase[]) => { if (!p.includes(g.phase)) no('That does not fit this moment of the game'); };
 const GAME: Record<string, [string, (r: Room, a: A) => void]> = {
   start: ['Start game', (r, a) => { const g = r.game; need(g, 'lobby'); const wait = r.players.filter(p => p.team === null); if (wait.length) no(`Pick a team for ${wait.map(p => p.name).join(', ')} first`); if (!members(r, 0).length || !members(r, 1).length) no('Each team needs at least one player'); for (const t of [0, 1] as TeamId[]) if (!members(r, t).some(p => p.id === r.teams[t].captain)) r.teams[t].captain = members(r, t)[0].id; const keep = newGame(); Object.assign(g, keep); r.cineUsed = []; r.used = r.used.slice(-40); if (r.config.cinematic && !a.skip) { to(r, 'intro'); r.nico.line = null; r.nico.costume = r.config.autoCostume ? 'tux' : r.config.costume; fx(r, 'intro'); } else { to(r, 'intro'); GAME.next[1](r, {}); } }],
-  replayIntro: ['Replay intro', r => { need(r.game, 'intro', 'roundIntro'); to(r, 'intro'); fx(r, 'intro'); }],
+  replayIntro: ['Replay intro', r => { need(r.game, 'intro', 'roundIntro'); if (r.game.round > 0 || r.game.tiebreak) no('The opening only plays before round 1'); to(r, 'intro'); fx(r, 'intro'); }],
   next: ['Next', r => {
     const g = r.game; switch (g.phase) {
       case 'intro': if (gate(r, 0)) return; return setupRound(r, 0);
@@ -198,7 +198,7 @@ const GAME: Record<string, [string, (r: Room, a: A) => void]> = {
   timer: ['Timer', (r, a) => { const g = r.game; if (a.op === 'start') { if (g.timer && !g.timer.endsAt && g.timer.remain > 0 && !a.sec) thaw(g.timer); else g.timer = timer(g.phase === 'steal' ? 'steal' : g.phase === 'fmPlay' ? 'fm' : g.phase === 'guessing' ? 'answer' : 'custom', int(a.sec ?? 30, 1, 600)); } else if (a.op === 'stop') freeze(g.timer); else if (a.op === 'reset') { if (g.timer) { g.timer.remain = g.timer.total; g.timer.endsAt = null; g.timer.done = false; } } else if (a.op === 'clear') { if (g.phase === 'fmPlay') no('Fast Money needs its timer'); g.timer = null; } else no('Unknown timer action'); }],
   pause: ['Pause', r => { const g = r.game; if (g.phase === 'lobby') no('Nothing to pause yet'); g.paused = !g.paused; if (g.paused) freeze(g.timer); else thaw(g.timer); fx(r, 'pause', { on: g.paused }); }],
   resetRound: ['Reset round', r => { const g = r.game; const h = g.result; if (['lobby', 'intro', 'fmIntro', 'fmPlay', 'fmReview', 'fmReveal', 'fmHandoff', 'fmOutcome', 'awards', 'winner'].includes(g.phase)) no('No round to reset'); if (h && !h.tie) { g.scores[h.winner] = Math.max(0, g.scores[h.winner] - h.points); g.history.pop(); } setupRound(r, g.round); }],
-  jumpRound: ['Jump to round', (r, a) => { const n = int(a.round, 0, r.config.rounds - 1); r.game.tiebreak = false; r.game.winner = null; setupRound(r, n); }],
+  jumpRound: ['Jump to round', (r, a) => { if (r.game.phase === 'lobby') no('Start the show first'); const n = int(a.round, 0, r.config.rounds - 1); r.game.tiebreak = false; r.game.winner = null; setupRound(r, n); }],
   endRegular: ['Go to Fast Money', r => { need(r.game, 'roundResults', 'roundIntro', 'faceoffReady', 'guessing', 'playPass'); endRegular(r); }],
   startTie: ['Start tie-breaker', r => { const g = r.game; need(g, 'roundResults', 'roundIntro', 'fmIntro'); if (g.scores[0] !== g.scores[1]) no('The score is not tied'); g.tiebreak = true; g.winner = null; setupRound(r, g.round); }],
   endGame: ['End game', r => { const g = r.game; if (g.winner === null) { if (g.scores[0] === g.scores[1]) no('The score is tied. Play the tie-breaker, or adjust a score'); g.winner = g.scores[0] > g.scores[1] ? 0 : 1; } g.awards = computeAwards(r); GAME.finale[1](r, {}); }],
@@ -221,8 +221,19 @@ const GAME: Record<string, [string, (r: Room, a: A) => void]> = {
 export function doBuzz(r: Room, t: TeamId, ms: number | null) { const g = r.game; g.face.buzz = { team: t, ms }; g.face.turn = t; g.face.first = null; const id = g.face.ids[t]; if (id && ms !== null) { const s = stat(g, id); s.buzz = s.buzz === null ? ms : Math.min(s.buzz, ms); } to(r, 'faceoffAnswer'); fx(r, 'buzz', { team: t, ms }); say(r, ms !== null && ms < 450 ? 'buzzFast' : 'buzz', { player: player(r, id)?.name || r.teams[t].name, team: r.teams[t].name }, { anim: 'surprised' }); r.nico.look = t ? 1 : -1; }
 
 const snap = (r: Room, label: string) => ({ label, at: now(), game: structuredClone(r.game) });
-function restore(r: Room, s: { game: Game; at: number }) { const g = structuredClone(s.game); if (g.timer?.endsAt) { g.timer.remain = Math.max(0, g.timer.endsAt - s.at); g.timer.endsAt = null; } g.lastActionAt = now(); r.game = g; r.nico.line = null; r.nico.anim = { id: r.nico.anim.id + 1, name: 'idle' }; r.music = null; fx(r, 'undo'); }
+function restore(r: Room, s: { game: Game; at: number }) { const g = structuredClone(s.game); if (g.timer?.endsAt) { g.timer.remain = Math.max(0, g.timer.endsAt - s.at); g.timer.endsAt = null; } g.lastActionAt = now(); const cur = r.game;
+  // Undoing a mis-tap in Fast Money must not stop the clock or give time back.
+  if (cur.phase === 'fmPlay' && g.phase === 'fmPlay' && cur.fm.c === g.fm.c && cur.timer) { g.timer = structuredClone(cur.timer); if (g.paused) freeze(g.timer); else if (cur.paused) thaw(g.timer); }
+  r.game = g; heal(r); r.nico.line = null; r.nico.anim = { id: r.nico.anim.id + 1, name: 'idle' }; r.music = null; fx(r, 'undo'); }
 
+/** Every live seat must belong to someone who is still on that team, whatever was undone, swapped or removed. */
+function heal(r: Room) {
+  const g = r.game; fixCaptains(r); const ok = (id: string | null, t: TeamId) => !!id && player(r, id)?.team === t;
+  if (['roundIntro', 'faceoffReady', 'faceoffActive', 'faceoffAnswer'].includes(g.phase)) for (const t of [0, 1] as TeamId[]) if (!ok(g.face.ids[t], t)) { const m = members(r, t); g.face.ids[t] = m.length ? m[g.rot[t] % m.length].id : null; }
+  if (g.phase === 'guessing' && g.control !== null && !ok(g.active, g.control)) { const m = members(r, g.control); g.turn[g.control] %= Math.max(1, m.length); g.active = m[g.turn[g.control]]?.id ?? null; }
+  if (g.phase === 'steal' && g.stealTeam !== null && !ok(g.active, g.stealTeam)) g.active = r.teams[g.stealTeam].captain;
+  if (['fmIntro', 'fmPlay', 'fmReview', 'fmReveal', 'fmHandoff'].includes(g.phase) && g.winner !== null) { const m = members(r, g.winner); for (const c of [0, 1] as const) if (c >= (g.phase === 'fmHandoff' ? 1 : g.fm.c) && !ok(g.fm.ids[c], g.winner)) g.fm.ids[c] = (m.find(p => p.id !== g.fm.ids[c ? 0 : 1]) || m[0])?.id ?? null; if (g.phase === 'fmPlay') g.active = g.fm.ids[g.fm.c]; }
+}
 /** Someone left a team mid-round: hand their turn to a teammate. */
 function detach(r: Room, p: Player) { const g = r.game; if (g.active === p.id) { if (g.phase === 'guessing') { const m = members(r, g.control!); g.turn[g.control!] %= m.length; g.active = m[g.turn[g.control!]].id; } else g.active = g.phase === 'steal' ? r.teams[g.stealTeam!].captain : null; } g.face.ids = g.face.ids.map((x, t) => (x === p.id ? members(r, t as TeamId)[0]?.id ?? null : x)) as any; g.fm.ids = g.fm.ids.map(x => (x === p.id ? null : x)) as any; }
 const LOBBYISH = (g: Game) => ['lobby', 'winner'].includes(g.phase);
@@ -244,7 +255,7 @@ const SETUP: Record<string, (r: Room, a: A) => void> = {
   addPlayer: (r, a) => { addPlayer(r, str(a.name, 18) || no('Name needed'), a.avatar || 'e:' + r.players.length % 12, { noPhone: true }); },
   rename: (r, a) => { const p = player(r, a.id) || no('Unknown player'); p.name = str(a.name, 18) || p.name; },
   release: (r, a) => { const p = player(r, a.id) || no('Unknown player'); p.released = true; },
-  kick: (r, a) => { const p = player(r, a.id) || no('Unknown player'); if (!LOBBYISH(r.game) && p.team !== null && members(r, p.team).length < 2) no('A team cannot be empty mid-game'); r.players = r.players.filter(x => x !== p); fixCaptains(r); detach(r, p); },
+  kick: (r, a) => { const p = player(r, a.id) || no('Unknown player'); if (!LOBBYISH(r.game) && p.team !== null && members(r, p.team).length < 2) no('A team cannot be empty mid-game'); if (r.game.fm.ids.includes(p.id) && ['fmPlay', 'fmReview', 'fmReveal', 'fmHandoff'].includes(r.game.phase)) no('They are playing Fast Money right now'); r.players = r.players.filter(x => x !== p); fixCaptains(r); detach(r, p); },
   nicoAnim: (r, a) => animate(r, str(a.name, 20)), nicoCostume: (r, a) => { r.nico.costume = str(a.costume, 12); if (!r.config.autoCostume || r.game.phase === 'lobby') r.config.costume = r.nico.costume; fx(r, 'sound', { cue: 'whoosh' }); },
   nicoSay: (r, a) => { if (a.text) { say(r, 'custom', { text: str(a.text, 160) }, { anim: 'mic', force: true }); } else { const c = str(a.cat ?? 'random', 30); const pool = c === 'random' ? ['nyeJoke', 'dogJoke', 'awkward'][randomInt(3)] : c in LINES ? c : no('Unknown category'); const p = player(r, a.id); say(r, pool, { ...names(r), player: p?.name || r.players[0]?.name || 'friend', team: r.teams[p?.team ?? 0].name, loser: r.teams[1].name, leader: r.teams[0].name, trailer: r.teams[1].name, gap: 12, points: 40, n: 1, mult: 2, total: 150, need: 50, a: 'Contestant one', b: 'Contestant two', next: 'you', award: 'this award' }, { anim: a.anim || ({ tease: 'laugh', congratulate: 'clap' } as any)[pool] || 'mic', force: true }); } },
   nicoClear: r => { r.nico.line = null; }, sound: (r, a) => fx(r, 'sound', { cue: str(a.cue, 20) }), music: (r, a) => { r.music = a.track ? str(a.track, 20) : null; }, burst: (r, a) => fx(r, 'burst', { kind: a.kind === 'fireworks' ? 'fireworks' : 'confetti' }),
@@ -270,7 +281,7 @@ export function hostAct(r: Room, name: string, a: A = {}, id?: string): { dup?: 
     if (r.cine) no('A cinematic is playing. Skip it first'); if (r.game.paused && name !== 'pause') no('The game is paused'); const s = snap(r, ga[0]); const before = { nico: structuredClone(r.nico), fxLen: r.fxSeq, players: r.players, teams: structuredClone(r.teams), used: [...r.used], music: r.music };
     try { ga[1](r, a); } catch (e) { r.game = s.game; r.nico = before.nico; r.fx = r.fx.filter(f => f.id <= before.fxLen); r.fxSeq = before.fxLen; r.teams = before.teams; r.used = before.used; r.music = before.music; throw e; }
     if (a.label) s.label = str(a.label, 40); if (!(QUIET.has(name) && r.undo.at(-1)?.label === s.label)) r.undo.push(s); if (r.undo.length > 30) r.undo.shift(); r.redo = []; r.game.lastActionAt = now();
-  } else setup(r, a); markDone(r, id); r.rev++; return {};
+  } else { setup(r, a); heal(r); } markDone(r, id); r.rev++; return {};
 }
 /** Player command: only the few things a contestant is allowed to do right now. */
 export function playerAct(r: Room, p: Player, name: string, a: A = {}, id?: string, at = now()): { dup?: boolean; early?: boolean; late?: boolean } {
