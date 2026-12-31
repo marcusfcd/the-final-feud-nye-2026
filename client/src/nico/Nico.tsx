@@ -6,7 +6,7 @@ export function Nico({ v, width, anim, costume, look = 0, talking, intensity = 1
   useEffect(() => { const r = rig.current; if (!r) return; r.costume = costume as Costume; r.talking = !!talking; r.intensity = intensity; r.mood = mood; r.fps = fps; r.full = !!full; r.lookAt(look); });
   useEffect(() => { if (seen.current !== anim.id) { seen.current = anim.id; rig.current?.play(anim.name as Anim); } }, [anim.id, anim.name]);
   const h = width * VIEW.h / VIEW.w; if (bad) return <img src={asset(v, 'img/nico.webp')} className={`nico-flat ${talking ? 'talk' : ''}`} style={{ width: width * .95, marginTop: h * .2 }} alt="Nico, your host" />;
-  return <canvas ref={c} width={Math.round(width * res)} height={Math.round(h * res)} style={{ width, height: h, display: 'block' }} role="img" aria-label="Nico, your host" />;
+  return <canvas key={res} ref={c} width={Math.round(width * res)} height={Math.round(h * res)} style={{ width, height: h, display: 'block' }} role="img" aria-label="Nico, your host" />;
 }
 /** Typewriter progress for a line, driven by server time so every screen (and every refresh) agrees. */
 export function useLine(line: { id: number; text: string; at: number; dur: number } | null) {

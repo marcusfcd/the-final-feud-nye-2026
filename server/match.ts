@@ -9,6 +9,6 @@ function lev(a: string, b: string) { if (Math.abs(a.length - b.length) > 2) retu
 export function match(q: Question, text: string): number {
   const n = norm(text); if (!n) return -1; const all = q.answers.map(a => [a.text, ...(a.aliases || [])].map(norm));
   for (let i = 0; i < all.length; i++) if (all[i].includes(n)) return i;
-  let best = -1, bd = 9; all.forEach((l, i) => l.forEach(x => { if (Math.min(x.length, n.length) < 4) return; const d = lev(x, n); const ok = Math.max(x.length, n.length) >= 8 ? 2 : 1; if (d <= ok && d < bd) { bd = d; best = i; } })); if (best >= 0) return best;
+  let best = -1, bd = 9; all.forEach((l, i) => l.forEach(x => { if (Math.min(x.length, n.length) < 4) return; const d = x[0] === n[0] && x.length === n.length && [...x].sort().join('') === [...n].sort().join('') ? 1 : lev(x, n); const ok = Math.max(x.length, n.length) >= 8 ? 2 : 1; if (d <= ok && d < bd) { bd = d; best = i; } })); if (best >= 0) return best;
   let len = 0; all.forEach((l, i) => l.forEach(x => { if (x.length >= 3 && x.length > len && ` ${n} `.includes(` ${x} `)) { best = i; len = x.length; } })); return best;
 }

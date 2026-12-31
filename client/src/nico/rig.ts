@@ -48,6 +48,7 @@ vec3 outfit(vec3 c,vec2 p){
   else if(suit>6.5&&suit<7.5){ float k=sh*sh; float seam=smoothstep(.45,.5,abs(fract(p.y/62.+.1*sin(p.x*.01))-.5)); J=vec3(.80,.79,.90)*(.30+.85*k)*(1.-.45*seam)+vec3(1.,.8,.95)*pow(sheen,6.)*.45; S=vec3(.55,.53,.66)*(.35+.8*k); B=vec3(1.,.08,.5)*(.4+.8*sh); }
   else if(suit>7.5&&suit<8.5){ float k=pow(.5+.5*sin(p.x*.045+p.y*.012+sin(p.y*.02)*1.4),2.); J=mix(vec3(.38,.35,.48),vec3(1.,.98,1.),k)*(.35+.8*sh)+tw*.5; S=vec3(.98,.05,.5)*(.4+.7*sh); B=vec3(1.)*(.35+.7*sh)+tw; }
   else if(suit>8.5&&suit<9.5){ float k=sh*sh*sh; J=vec3(.055,.035,.075)+vec3(.20,.15,.26)*k*k*(.6+.5*sheen); S=vec3(.95,.93,.98)*(.42+.6*sh*sh); B=vec3(.86,.84,.94)*(.35+.6*sh)*(.6+.5*r)+vec3(1.)*tw; }
+  else if(suit>10.5){ float k=sh*sh*sh; J=vec3(.055,.035,.075)+vec3(.20,.15,.26)*k*k*(.6+.5*sheen); S=vec3(.95,.93,.98)*(.42+.6*sh*sh); B=vec3(.93,.91,.97)*(.55+.4*sh); }
   else if(suit>9.5){ J=c*(.75+.5*r)*(.6+.55*dot_)+vec3(1.,.7,.88)*tw*1.4; B=J; S=c*1.05; }
   else if(suit>3.5){ B=vec3(.86,.84,.94)*(.35+.6*sh)*(.55+.6*r)*(.5+.6*dot_)+vec3(1.,.9,1.)*tw*1.3; J=c+vec3(.10,.03,.07)*sheen*.6; }
   else { J=c*(1.+.10*(sheen-.5)); B=c*(1.+.16*(sheen-.5)); }
