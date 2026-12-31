@@ -39,3 +39,4 @@
 .cinev{position:absolute;inset:0;z-index:30;background:#000}.cinev canvas{width:100%;height:100%;display:block}@media(prefers-reduced-motion:reduce){.play *{animation-duration:2s!important}}
 @media(max-height:640px){.play{gap:8px}.play.bz .pmain{gap:14px}.play.bz .pmain>p:not(.err){display:none}.play.bz .pq{font-size:18px;padding:10px 14px}.play.bz .err{position:absolute;margin:0;bottom:70px}.play.bz .buzz{width:min(62vw,40dvh);margin-top:12px}.play.bz .pmain h1{font-size:28px}}
 @media(orientation:landscape) and (max-height:500px){.play.bz{padding-top:8px;padding-bottom:8px}.play.bz .pmain{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;column-gap:44px;padding-right:22px}.play.bz .buzz{grid-column:2;grid-row:1/3;width:52dvh;font-size:38px}.play.bz .pmain h1{align-self:end}.play.bz .pq{align-self:start}}
+.wteam span,.introteam span,.fmintro span{color:#fff;text-shadow:0 2px 0 #3a0b4c,0 3px 14px #14031c,0 0 6px #14031c}

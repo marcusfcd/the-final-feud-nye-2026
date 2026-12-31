@@ -16,4 +16,4 @@ export function useRoom<V>(open: () => Promise<any> | null, deps: any[]) {
 export function useWake(on = true) { useEffect(() => { if (!on) return; let l: any; const g = async () => { try { l = await (navigator as any).wakeLock?.request('screen'); } catch { /* not supported */ } }; void g(); const f = () => { if (!document.hidden) void g(); }; document.addEventListener('visibilitychange', f); return () => { document.removeEventListener('visibilitychange', f); l?.release?.().catch(() => {}); }; }, [on]); }
 export function useTick(ms = 100, on = true) { const [, f] = useState(0); useEffect(() => { if (!on) return; const i = setInterval(() => f(x => x + 1), ms); return () => clearInterval(i); }, [ms, on]); }
 export const left = (t: { endsAt: number | null; remain: number } | null) => (t ? Math.max(0, t.endsAt ? t.endsAt - serverNow() : t.remain) : 0);
-export const asset = (v: { code: string; key: string }, f: string) => `/api/a/${v.code}/${v.key}/${f}`;
+export const asset = (v: { code: string; key: string }, f: string) => `/api/a/${v.code}/${v.key}/${f}?v=2`;
